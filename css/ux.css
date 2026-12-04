@@ -300,6 +300,10 @@ body.wait-load {
     cursor: pointer;
 }
 
+.content-changer > .changer-panel {
+    display: none;
+}
+
 .copy-field {
     position: relative;
 }
@@ -312,6 +316,7 @@ body.wait-load {
     -khtml-box-sizing: border-box;
     -webkit-box-sizing: border-box;
     display: block;
+    padding-right: 80px;
     width: 100%;
 }
 
@@ -326,10 +331,6 @@ body.wait-load {
     -moz-user-select: none;
     -khtml-user-select: none;
     -webkit-user-select: none;
-}
-
-.content-changer > .changer-panel {
-    display: none;
 }
 
 .drop-down-container > ul.drop-down {
