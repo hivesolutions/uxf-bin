@@ -373,9 +373,13 @@ if (typeof require !== "undefined") {
 
             // applies the focus plugins, this must be done
             // after the visibility is set so that no problem
-            // with focus operations occurs (safe operation)
+            // with focus operations occurs (safe operation), the
+            // focus is kept in case the user is already filling the
+            // form, as this may take some time (eg: in a slow device)
             setTimeout(function() {
-                focus.uxfocus();
+                focus.uxfocus({
+                    keep: true
+                });
             });
         };
 
@@ -472,8 +476,9 @@ if (typeof require !== "undefined") {
     var HOST_REGEX = new RegExp(location.host);
 
     jQuery.uxlinkasync = function(href, verify, uuid) {
-        // retrievs the reference to the body element to be used
-        // for async verification
+        // retrieves the references to the window and to the body
+        // elements to be used for async verification
+        var _window = jQuery(window);
         var _body = jQuery("body");
 
         // retrieves the logger of the plugin, to be used to
@@ -553,7 +558,6 @@ if (typeof require !== "undefined") {
         // page started to be left meanwhile (eg: an address typed by the user),
         // the value is not shared with the next requests as the page may also
         // stay after the event (eg: a file to be downloaded)
-        var _window = jQuery(window);
         var isLeaving = false;
         var onUnload = function() {
             isLeaving = true;
@@ -6619,8 +6623,10 @@ if (typeof require !== "undefined") {
 
 (function(jQuery) {
     jQuery.fn.uxfocus = function(options) {
-        // the default values for the next
-        var defaults = {};
+        // the default values for the focus
+        var defaults = {
+            keep: false
+        };
 
         // sets the default options value
         options = options || {};
@@ -6653,10 +6659,25 @@ if (typeof require !== "undefined") {
             }
 
             // retrieves the complete set of currently focused
-            // elements and blurs them so that none remain
-            // focused, this operation is required otherwise any
-            // blur operation in the element would be ignored
+            // elements and verifies if they are fields of the form
+            // of the elements that are going to be focused, meaning
+            // that the user is already filling that form
             var focused = jQuery(":focus");
+            var form = focused.closest("form");
+            var isFilling = focused.is(":input") && form.has(matchedObject).length > 0;
+
+            // in case the keep option is set and the form is already
+            // being filled keeps the focus in its field, removing the
+            // trigger focus class from the elements that are not focused,
+            // as they would be presented as so
+            if (options.keep && isFilling) {
+                matchedObject.not(focused).not(focused.parents()).removeClass("focus");
+                return;
+            }
+
+            // blurs the currently focused elements so that none
+            // remain focused, this operation is required otherwise
+            // any blur operation in the element would be ignored
             focused.blur();
 
             // iterates over each of the matched
